@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tree of Life</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f1ea;
+  --card:#fffaf7;
+  --text:#2f2622;
+  --muted:#655b55;
+  --border:#e7ddd4;
+  --pink:#ef3d96;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Source Sans 3", sans-serif;
+}
+.wrap{
+  width:min(96vw, 1220px);
+  margin:auto;
+  padding:24px 18px 34px;
+}
+.hero{
+  text-align:center;
+  max-width:860px;
+  margin:0 auto 20px;
+}
+.title-top{
+  font-family:"Homemade Apple", cursive;
+  font-size:clamp(1.8rem, 3vw, 2.5rem);
+  line-height:1.35;
+  margin:0 0 4px;
+}
+.title-bottom{
+  font-size:clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight:500;
+  line-height:1.2;
+  color:#4a403a;
+  margin:0 0 14px;
+}
+.hero-copy{
+  max-width:860px;
+  margin:0 auto 10px;
+  font-size:1.03rem;
+  line-height:1.65;
+  color:var(--muted);
+}
+.instruction{
+  font-size:.95rem;
+  font-weight:700;
+  color:#5f5650;
+}
+.main{
+  display:grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap:22px;
+  align-items:start;
+  margin-top:18px;
+}
+.flowerRail{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:18px 10px;
+  box-shadow:0 10px 22px rgba(54,33,20,.05);
+}
+.railTitle{
+  text-align:center;
+  font-size:1rem;
+  color:#574f49;
+  margin-bottom:12px;
+}
+.palette{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+}
+.flowerChoice{
+  width:58px;
+  height:58px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:grab;
+  touch-action:none;
+}
+.flowerChoice svg{
+  width:50px;
+  height:50px;
+  display:block;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.14));
+}
+#treeWrap{
+  position:relative;
+  background:#fff8f3;
+  border-radius:18px;
+  padding:18px;
+  box-shadow:0 10px 24px rgba(54,33,20,.05);
+}
+#tree{
+  width:100%;
+  display:block;
+  border-radius:14px;
+}
+.placedFlower{
+  position:absolute;
+  width:54px;
+  height:54px;
+  transform:translate(-50%,-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:5;
+  cursor:pointer;
+}
+.placedFlower svg{
+  width:54px;
+  height:54px;
+  display:block;
+  filter:drop-shadow(0 5px 8px rgba(0,0,0,.18));
+}
+.flowerWord{
+  position:absolute;
+  width:42px;
+  text-align:center;
+  color:#fff;
+  font-size:10px;
+  font-weight:700;
+  line-height:1.05;
+  text-shadow:0 1px 4px rgba(0,0,0,.95);
+  word-break:break-word;
+}
+.dragGhost{
+  position:fixed;
+  width:58px;
+  height:58px;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  z-index:9999;
+  display:none;
+}
+.dragGhost svg{
+  width:58px;
+  height:58px;
+  display:block;
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.18));
+}
+.backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.38);
+  display:none;
+  align-items:flex-start;
+  justify-content:center;
+  padding:20px 16px;
+  overflow:auto;
+  z-index:1000;
+}
+.modal{
+  width:min(100%, 560px);
+  background:#fff;
+  border-radius:20px;
+  padding:22px 22px 18px;
+  box-shadow:0 24px 50px rgba(0,0,0,.22);
+  position:relative;
+  margin:auto 0;
+  max-height:min(88vh, 760px);
+  overflow:auto;
+}
+.closeX{
+  position:absolute;
+  top:10px;
+  right:10px;
+  width:48px;
+  height:32px;
+  border:1px solid #d8ccc1;
+  border-radius:8px;
+  background:#fff;
+  color:#725e52;
+  font-size:22px;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  z-index:10;
+}
+.modal h2{
+  margin:0 0 16px;
+  font-size:1.95rem;
+  line-height:1.15;
+  color:#2f2622;
+}
+.field{
+  margin-bottom:14px;
+}
+.field label{
+  display:block;
+  font-size:1rem;
+  font-weight:700;
+  color:#443731;
+  margin-bottom:6px;
+}
+.note{
+  color:#877a72;
+  font-size:.92rem;
+  font-weight:600;
+}
+input, textarea{
+  width:100%;
+  border:1px solid #ddd0c5;
+  border-radius:14px;
+  background:#fffdfa;
+  padding:13px 15px;
+  font:400 15px/1.4 "Source Sans 3", sans-serif;
+}
+textarea{
+  min-height:76px;
+  resize:vertical;
+}
+.submitBtn{
+  width:100%;
+  border:none;
+  border-radius:14px;
+  background:var(--pink);
+  color:#fff;
+  padding:14px 16px;
+  font:700 1rem/1.2 "Source Sans 3", sans-serif;
+  cursor:pointer;
+}
+.reflectionCard{
+  position:fixed;
+  left:50%;
+  bottom:18px;
+  transform:translateX(-50%);
+  width:min(calc(100% - 24px), 560px);
+  background:#fff;
+  border-radius:18px;
+  padding:16px;
+  display:none;
+  box-shadow:0 18px 35px rgba(0,0,0,.18);
+  z-index:1001;
+}
+.reflectionCard h3{
+  margin:0 0 8px;
+  font-size:1.3rem;
+}
+.reflectionGift{
+  font-weight:700;
+  margin-bottom:8px;
+  color:#6a5447;
+}
+.reflectionBlock{
+  margin-top:8px;
+  color:#564943;
+  line-height:1.5;
+  white-space:pre-wrap;
+}
+.reflectionLabel{
+  display:block;
+  font-weight:700;
+  margin-bottom:3px;
+}
+.closeSmall{
+  margin-top:10px;
+  background:none;
+  border:none;
+  text-decoration:underline;
+  color:#6f6158;
+  padding:0;
+  cursor:pointer;
+}
+.credit{
+  text-align:center;
+  margin-top:16px;
+  font-size:12px;
+  color:#998b80;
+}
+@media (max-width: 900px){
+  .main{grid-template-columns:1fr;}
+  .flowerRail{width:min(100%, 720px); margin:0 auto;}
+  .palette{flex-direction:row; flex-wrap:wrap; justify-content:center;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="title-top">Tell Your Story</div>
+    <div class="title-bottom">Through the Tree of Life</div>
+    <div class="hero-copy">
+      The Tree of Life is a visual metaphor that helps you reflect on your life. This is a shared tree of gifts or legacies that have been passed on to you or you wish to pass on to other women in this journey. Each flower represents a strength that has grown within you.
+    </div>
+    <div class="instruction">Drag a flower onto the tree and share your story through it.</div>
+  </header>
+
+  <div class="main">
+    <aside class="flowerRail">
+      <div class="railTitle">Drag a flower:</div>
+      <div class="palette" id="palette"></div>
+    </aside>
+
+    <div id="treeWrap">
+      <img id="tree" src="tree.jpg" alt="Tree of Life">
+    </div>
+  </div>
+
+  <div class="credit">Tree illustration by Freepik</div>
+</div>
+
+<div class="backdrop" id="backdrop">
+  <div class="modal">
+    <button class="closeX" id="closeX" aria-label="Close">×</button>
+    <h2>Add to the Tree of Life</h2>
+
+    <div class="field">
+      <label for="q1">What strength has flowered within you over time? <span class="note">(keep this short)</span></label>
+      <input id="q1" placeholder="e.g., courage, patience">
+    </div>
+
+    <div class="field">
+      <label for="q2">What gifts have you been given by others that you value? <span class="note">(optional)</span></label>
+      <textarea id="q2" placeholder="Write here if you want to add this"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="q3">What are the contributions that you have already made or hope to make in the future? <span class="note">(optional)</span></label>
+      <textarea id="q3" placeholder="Write here if you want to add this"></textarea>
+    </div>
+
+    <div style="position:sticky; bottom:-18px; background:#fff; padding-top:10px;">
+      <button class="submitBtn" id="submitBtn">Add Flower to Tree</button>
+    </div>
+  </div>
+</div>
+
+<div class="reflectionCard" id="reflectionCard">
+  <h3>Tree Reflection</h3>
+  <div class="reflectionGift" id="reflectionGift"></div>
+  <div class="reflectionBlock" id="reflectionBlockOne"></div>
+  <div class="reflectionBlock" id="reflectionBlockTwo"></div>
+  <button class="closeSmall" id="closeReflectionBtn">Close</button>
+</div>
+
+<div class="dragGhost" id="dragGhost"></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwVWWEWSMTzhrccNIP6LUhAqMKDjRi9qa3C3u-4r7TAefnejwE4YW4EmHRyBSLjeoAVFw/exec";
+
+const palette = document.getElementById('palette');
+const treeWrap = document.getElementById('treeWrap');
+const backdrop = document.getElementById('backdrop');
+const closeX = document.getElementById('closeX');
+const submitBtn = document.getElementById('submitBtn');
+const q1 = document.getElementById('q1');
+const q2 = document.getElementById('q2');
+const q3 = document.getElementById('q3');
+const dragGhost = document.getElementById('dragGhost');
+
+const reflectionCard = document.getElementById('reflectionCard');
+const reflectionGift = document.getElementById('reflectionGift');
+const reflectionBlockOne = document.getElementById('reflectionBlockOne');
+const reflectionBlockTwo = document.getElementById('reflectionBlockTwo');
+const closeReflectionBtn = document.getElementById('closeReflectionBtn');
+
+const colors = ['#d9489b', '#7a1f45', '#f2cb28', '#ef8b2c'];
+let activeColor = colors[0];
+let activeDrag = false;
+let pendingPosition = null;
+let pendingGhost = null;
+
+function flowerSVG(c){
+  return `
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <ellipse cx="50" cy="18" rx="10" ry="22" fill="${c}"/>
+    <ellipse cx="70" cy="28" rx="10" ry="22" fill="${c}" transform="rotate(30 70 28)"/>
+    <ellipse cx="82" cy="50" rx="10" ry="22" fill="${c}" transform="rotate(90 82 50)"/>
+    <ellipse cx="70" cy="72" rx="10" ry="22" fill="${c}" transform="rotate(150 70 72)"/>
+    <ellipse cx="50" cy="82" rx="10" ry="22" fill="${c}" transform="rotate(180 50 82)"/>
+    <ellipse cx="30" cy="72" rx="10" ry="22" fill="${c}" transform="rotate(210 30 72)"/>
+    <ellipse cx="18" cy="50" rx="10" ry="22" fill="${c}" transform="rotate(270 18 50)"/>
+    <ellipse cx="30" cy="28" rx="10" ry="22" fill="${c}" transform="rotate(330 30 28)"/>
+    <circle cx="50" cy="50" r="12" fill="#fff2dc" opacity=".55"/>
+    <circle cx="50" cy="50" r="8" fill="#5b3f20"/>
+  </svg>`;
+}
+
+function buildPalette(){
+  colors.forEach((c) => {
+    const el = document.createElement('div');
+    el.className = 'flowerChoice';
+    el.innerHTML = flowerSVG(c);
+    el.addEventListener('pointerdown', (e) => {
+      activeColor = c;
+      activeDrag = true;
+      dragGhost.style.display = 'block';
+      dragGhost.innerHTML = flowerSVG(c);
+      dragGhost.style.left = e.clientX + 'px';
+      dragGhost.style.top = e.clientY + 'px';
+      e.preventDefault();
+    });
+    palette.appendChild(el);
+  });
+}
+
+document.addEventListener('pointermove', (e) => {
+  if (!activeDrag) return;
+  dragGhost.style.left = e.clientX + 'px';
+  dragGhost.style.top = e.clientY + 'px';
+});
+
+document.addEventListener('pointerup', (e) => {
+  if (!activeDrag) return;
+  activeDrag = false;
+  dragGhost.style.display = 'none';
+
+  const rect = treeWrap.getBoundingClientRect();
+  const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+  if (!inside) return;
+
+  pendingPosition = { x: e.clientX - rect.left, y: e.clientY - rect.top, color: activeColor };
+  showPendingFlower();
+  openModal();
+});
+
+function showPendingFlower(){
+  removePendingFlower();
+  if (!pendingPosition) return;
+  const f = document.createElement('div');
+  f.className = 'placedFlower';
+  f.style.left = pendingPosition.x + 'px';
+  f.style.top = pendingPosition.y + 'px';
+  f.style.opacity = '0.72';
+  f.innerHTML = flowerSVG(pendingPosition.color);
+  treeWrap.appendChild(f);
+  pendingGhost = f;
+}
+
+function removePendingFlower(){
+  if (pendingGhost) {
+    pendingGhost.remove();
+    pendingGhost = null;
+  }
+}
+
+function openModal(){
+  backdrop.style.display = 'flex';
+  q1.focus();
+}
+
+function closeModal(){
+  backdrop.style.display = 'none';
+  q1.value = '';
+  q2.value = '';
+  q3.value = '';
+  pendingPosition = null;
+  removePendingFlower();
+}
+
+closeX.addEventListener('click', closeModal);
+backdrop.addEventListener('click', (e) => {
+  if (e.target === backdrop) closeModal();
+});
+
+closeReflectionBtn.addEventListener('click', () => {
+  reflectionCard.style.display = 'none';
+});
+
+function renderFlower(row){
+  const flower = document.createElement('div');
+  flower.className = 'placedFlower';
+  flower.style.left = row.x_pct + '%';
+  flower.style.top = row.y_pct + '%';
+  flower.innerHTML = flowerSVG(row.color) + `<div class="flowerWord">${row.strength || ''}</div>`;
+
+  flower.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const a1 = row.strength || '';
+    const a2 = row.gifts || '';
+    const a3 = row.contributions || '';
+
+    if (a2 || a3) {
+      reflectionGift.textContent = a1;
+      reflectionBlockOne.innerHTML = a2
+        ? `<span class="reflectionLabel">What gifts have you been given by others that you value?</span>${a2}`
+        : '';
+      reflectionBlockTwo.innerHTML = a3
+        ? `<span class="reflectionLabel">What are the contributions that you have already made or hope to make in the future?</span>${a3}`
+        : '';
+      reflectionCard.style.display = 'block';
+    } else {
+      reflectionCard.style.display = 'none';
+    }
+  });
+
+  treeWrap.appendChild(flower);
+}
+
+submitBtn.addEventListener('click', async () => {
+  const a1 = q1.value.trim();
+  const a2 = q2.value.trim();
+  const a3 = q3.value.trim();
+
+  if (!a1 || !pendingPosition) {
+    alert('Please add your answer first.');
+    return;
+  }
+
+  const rect = treeWrap.getBoundingClientRect();
+
+  const payload = {
+    x_pct: (pendingPosition.x / rect.width) * 100,
+    y_pct: (pendingPosition.y / rect.height) * 100,
+    color: pendingPosition.color,
+    strength: a1,
+    gifts: a2,
+    contributions: a3
+  };
+
+  try {
+    await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {
+    console.error("Save error:", err);
+  }
+
+  removePendingFlower();
+  renderFlower(payload);
+
+  backdrop.style.display = 'none';
+  q1.value = '';
+  q2.value = '';
+  q3.value = '';
+  pendingPosition = null;
+});
+
+buildPalette();
+
+async function loadFlowers(){
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+
+    data.forEach(row => {
+      const x = Number(row.x_pct);
+      const y = Number(row.y_pct);
+
+      if (Number.isNaN(x) || Number.isNaN(y)) return;
+
+      renderFlower({
+        x_pct: x,
+        y_pct: y,
+        color: row.color,
+        strength: row.strength,
+        gifts: row.gifts,
+        contributions: row.contributions
+      });
+    });
+  } catch (err) {
+    console.error("Load error:", err);
+  }
+}
+
+loadFlowers();
+</script>
+</body>
+</html>
